@@ -392,6 +392,12 @@ export class WeatherForecastCardEditor
         optional: true,
       },
       {
+        name: "forecast.show_date",
+        selector: { boolean: {} },
+        default: false,
+        optional: true,
+      },
+      {
         name: "forecast.show_sun_times",
         selector: { boolean: {} },
         default: true,
@@ -892,6 +898,8 @@ export class WeatherForecastCardEditor
         return "Forecast temperature precision";
       case "forecast.scroll_to_selected":
         return "Scroll to selected forecast";
+      case "forecast.show_date":
+        return "Show date in daily forecast";
       case "forecast.show_sun_times":
         return "Show sunrise and sunset times";
       case "forecast.use_color_thresholds":
@@ -963,6 +971,8 @@ export class WeatherForecastCardEditor
         return "Path to custom weather condition icons (e.g., /local/img/weather).";
       case "forecast.scroll_to_selected":
         return "Automatically scrolls to the first hourly forecast of the selected date when switching to hourly view, and returns to the first daily entry when switching back.";
+      case "forecast.show_date":
+        return "Shows the day of the month below the weekday in the daily forecast. Always shown when Home Assistant uses a 12-hour clock.";
       case "forecast.show_sun_times":
         return "Displays sunrise and sunset times in the hourly forecast, and uses specific icons to visualize clear night conditions.";
       case "forecast.use_color_thresholds":

@@ -105,6 +105,76 @@ describe("time format rendering", () => {
         formatDay(hass, TEST_FORECAST_DAILY[0].datetime)
       );
     });
+
+    it.each([ForecastMode.Simple, ForecastMode.Chart])(
+      "should show the date below the weekday with show_date in %s mode",
+      async (mode) => {
+        const config: WeatherForecastCardConfig = {
+          ...testConfig,
+          forecast: { ...testConfig.forecast, mode, show_date: true },
+        };
+        const card = await fixture<WeatherForecastCard>(
+          html`<weather-forecast-card-details
+            .hass=${hass}
+            .config=${config}
+          ></weather-forecast-card-details>`
+        );
+        card.setConfig(config);
+        await card.updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, 150));
+
+        const labels = card.shadowRoot!.querySelectorAll(
+          ".wfc-forecast-slot .wfc-forecast-slot-time"
+        );
+        expect(labels.length).toBe(TEST_FORECAST_DAILY.length);
+
+        labels.forEach((label, index) => {
+          const { datetime } = TEST_FORECAST_DAILY[index];
+          expect(
+            label
+              .querySelector(".wfc-forecast-slot-time-primary")
+              ?.textContent?.trim()
+          ).toBe(formatDay(hass, datetime));
+          expect(
+            label
+              .querySelector(".wfc-forecast-slot-time-secondary")
+              ?.textContent?.trim()
+          ).toBe(formatDayOfMonth(hass, datetime));
+        });
+      }
+    );
+
+    it("should put hours in the second row of the hourly forecast with show_date", async () => {
+      const config: WeatherForecastCardConfig = {
+        ...testConfig,
+        default_forecast: "hourly",
+        forecast: { ...testConfig.forecast, show_date: true },
+      };
+      const card = await fixture<WeatherForecastCard>(
+        html`<weather-forecast-card-details
+          .hass=${hass}
+          .config=${config}
+        ></weather-forecast-card-details>`
+      );
+      card.setConfig(config);
+      await card.updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 150));
+
+      const label = card.shadowRoot!.querySelector(
+        ".wfc-forecast-slot .wfc-forecast-slot-time"
+      );
+      expect(label?.classList.contains("wfc-two-rows")).toBe(true);
+      expect(
+        label
+          ?.querySelector(".wfc-forecast-slot-time-primary")
+          ?.textContent?.trim()
+      ).toBe("");
+      expect(
+        label
+          ?.querySelector(".wfc-forecast-slot-time-secondary")
+          ?.textContent?.trim()
+      ).toBe(formatHourParts(hass, TEST_FORECAST_HOURLY[0].datetime).hour);
+    });
   });
 
   describe("12-hour AM/PM format", () => {

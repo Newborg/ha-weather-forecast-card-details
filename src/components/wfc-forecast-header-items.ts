@@ -98,7 +98,8 @@ export class WfcForecastHeaderItems extends LitElement {
     className?: string;
     icon?: string;
   } {
-    // Use two-row layout only for 12-hour (AM/PM) clock format or twice_daily forecasts
+    // Use two-row layout only for 12-hour (AM/PM) clock format, twice_daily forecasts,
+    // or when the date is shown in the daily forecast
     const isAmPm = useAmPm(this.hass);
     const isTwiceDaily =
       this.forecastType === "twice_daily" &&
@@ -119,7 +120,7 @@ export class WfcForecastHeaderItems extends LitElement {
 
     // For daily forecasts
     if (this.forecastType === "daily") {
-      if (isAmPm) {
+      if (isAmPm || this.config.forecast?.show_date) {
         return {
           label: formatDay(this.hass, this.forecast.datetime),
           secondaryLabel: formatDayOfMonth(this.hass, this.forecast.datetime),
@@ -131,6 +132,10 @@ export class WfcForecastHeaderItems extends LitElement {
     }
 
     // Hourly view
+    // Match the height of a two-row daily view, so toggling does not resize the card
+    const alignWithTwoRowDaily =
+      !isAmPm && (this.isTwiceDailyEntity || !!this.config.forecast?.show_date);
+
     const startDate = new Date(this.forecast.datetime);
 
     const endDate = this.forecast.groupEndtime
@@ -168,9 +173,9 @@ export class WfcForecastHeaderItems extends LitElement {
     // Sunrise/sunset times (with minutes)
     if (className) {
       const timeParts = formatTimeParts(this.hass, displayDate);
-      // For twice_daily entity, time goes in second row for layout consistency
+      // Time goes in second row for layout consistency with a two-row daily view
       // and use sun icons instead of empty label
-      if (this.isTwiceDailyEntity && !isAmPm) {
+      if (alignWithTwoRowDaily) {
         const timeWithSuffix = timeParts.suffix
           ? `${timeParts.time} ${timeParts.suffix}`
           : timeParts.time;
@@ -196,9 +201,9 @@ export class WfcForecastHeaderItems extends LitElement {
     // Regular hourly forecast
     const hourParts = formatHourParts(this.hass, displayDate);
 
-    // For twice_daily entity, use two-row layout for consistency with daily view
+    // Use two-row layout for consistency with a two-row daily view
     // Day indicators are rendered separately by the parent component
-    if (this.isTwiceDailyEntity && !isAmPm) {
+    if (alignWithTwoRowDaily) {
       return {
         label: "",
         secondaryLabel: hourParts.hour,

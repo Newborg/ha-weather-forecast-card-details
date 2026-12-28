@@ -108,6 +108,7 @@ export interface WeatherForecastCardForecastConfig {
   extra_attribute?: string;
   mode?: ForecastMode;
   show_sun_times?: boolean;
+  show_date?: boolean;
   hourly_group_size?: number;
   hourly_slots?: number;
   daily_slots?: number;
